@@ -280,3 +280,7 @@ plt.show()
 # Finding: 40 invoices ($135,057) were entered twice; Redfern Equipment
 # alone accounts for $36,604 (27%), and five vendors account for 77% of it.
 
+
+# ── 9. SAVE CLEAN DATA ────────────────────────────────────────
+df.to_csv("data/clean_data.csv", index=False)
+print("\nCapstone complete. Clean data saved to data/clean_data.csv")
