@@ -109,3 +109,20 @@ df["expense_category"] = df["expense_category"].replace(
 # They are excluded only from Q1, because "paying late" doesn't apply to them.
 print("Credit memos kept:", (df["amount"] < 0).sum())
 print("Clean shape:", df.shape)
+
+# ── 3. DERIVED COLUMNS ────────────────────────────────────────
+df["month"] = df["invoice_date"].dt.month
+df["quarter"] = df["invoice_date"].dt.quarter
+# "Net 30" -> 30: the number of days we are allowed to take to pay
+df["terms_days"] = df["payment_terms"].str.extract(r"(\d+)", expand=False).astype(int)
+df["is_late"] = df["days_to_pay"] > df["terms_days"]
+df["days_late"] = df["days_to_pay"] - df["terms_days"]
+
+# ── 4. DESCRIPTIVE SUMMARY ───────────────────────────────────
+print("\nDescriptive stats (clean):")
+print(df.describe())
+total_spend = df["amount"].sum()
+print(f"\nTotal net spend: ${total_spend:,.2f}")
+print("\nSpend by department:")
+print(df.groupby("department")["amount"].sum().sort_values(ascending=False))
+
