@@ -173,3 +173,44 @@ plt.show()
 # and 26% for Net 60; Suncoast Travel Group is worst at 67% late, about
 # 20 days late on average.
 
+
+# ── 6. BUSINESS QUESTION 2 ────────────────────────────────────
+# Which departments spend the most, and on what?
+# The four biggest categories are shown; the four small ones are grouped as
+# "Other" so the stacked bars stay readable.
+top_categories = ["Software", "Consulting", "Equipment", "Marketing"]
+df["category_group"] = df["expense_category"].where(
+    df["expense_category"].isin(top_categories), "Other"
+)
+dept_spend = df.pivot_table(index="department", columns="category_group",
+                            values="amount", aggfunc="sum").fillna(0)
+dept_spend = dept_spend[top_categories + ["Other"]]
+dept_spend["total"] = dept_spend.sum(axis=1)
+dept_spend = dept_spend.sort_values("total")
+print("\nSpend by department and category:")
+print(dept_spend.round(0))
+print((dept_spend["total"] / total_spend).round(3))
+
+group_colors = [BLUE, ORANGE, AQUA, YELLOW, GRAY]
+fig, ax = plt.subplots(figsize=(10, 6))
+left = pd.Series(0.0, index=dept_spend.index)
+for category, color in zip(top_categories + ["Other"], group_colors):
+    ax.barh(dept_spend.index, dept_spend[category], left=left, color=color,
+            label=category, height=0.7, edgecolor="white", linewidth=1.5)
+    left += dept_spend[category]
+for y, total in enumerate(dept_spend["total"]):
+    ax.text(total + 50_000, y, f"{dollars(total)} ({total / total_spend:.0%})",
+            va="center", fontsize=9)
+ax.xaxis.set_major_formatter(mticker.FuncFormatter(dollars))
+ax.set_xlim(0, dept_spend["total"].max() * 1.25)
+ax.legend(title="Expense category", loc="lower right")
+plt.title("IT Spends the Most, and Two-Thirds of It Is Software")
+plt.xlabel("Net spend in 2025 (USD)")
+plt.ylabel("Department")
+plt.tight_layout()
+plt.savefig("charts/q2_department_spend_by_category.png", dpi=150, bbox_inches="tight")
+plt.show()
+# Finding: IT spent $4.9M (25% of all spend), and 65% of that was Software;
+# Software ($6.0M, 30%) and Consulting ($5.3M, 27%) are the company's two
+# biggest cost categories.
+
