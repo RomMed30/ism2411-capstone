@@ -1,6 +1,6 @@
 ISM2411 Capstone — Accounts Payable Ledger Analysis
 
-Capstone video
+Capstone video: https://youtu.be/_JmC4y9_4ug
 
 Cleans a 5,000-row accounts payable ledger and answers four questions: who gets paid late, which departments spend the most, when spending spikes, and how much was entered twice.
 
