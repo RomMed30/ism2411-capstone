@@ -214,3 +214,41 @@ plt.show()
 # Software ($6.0M, 30%) and Consulting ($5.3M, 27%) are the company's two
 # biggest cost categories.
 
+
+# ── 7. BUSINESS QUESTION 3 ────────────────────────────────────
+# Does spending jump at the start or end of the year?
+monthly = df.groupby("month")["amount"].sum()
+monthly_avg = monthly.mean()
+pct_vs_avg = (monthly / monthly_avg - 1) * 100
+software_monthly = df[df["expense_category"] == "Software"].groupby("month")["amount"].sum()
+print("\nMonthly spend vs. average (%):")
+print(pd.DataFrame({"spend": monthly.round(0), "pct_vs_avg": pct_vs_avg.round(1),
+                    "software": software_monthly.round(0)}))
+
+month_names = ["Jan", "Feb", "Mar", "Apr", "May", "Jun",
+               "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
+fig, ax = plt.subplots(figsize=(10, 6))
+ax.plot(monthly.index, monthly.values, color=BLUE, linewidth=2.5,
+        marker="o", markersize=8, label="Total spend")
+ax.plot(software_monthly.index, software_monthly.values, color=ORANGE,
+        linewidth=2.5, marker="o", markersize=8, label="Software only")
+ax.axhline(monthly_avg, color=GRAY, linestyle="--", linewidth=1.5,
+           label=f"Monthly average ({dollars(monthly_avg)})")
+ax.annotate(f"Jan: +{pct_vs_avg[1]:.0f}% vs. avg", (1, monthly[1]),
+            xytext=(1.6, monthly[1] + 80_000), fontsize=10)
+ax.annotate(f"Dec: +{pct_vs_avg[12]:.0f}%", (12, monthly[12]),
+            xytext=(10.0, monthly[12] + 150_000), fontsize=10)
+ax.set_xticks(range(1, 13))
+ax.set_xticklabels(month_names)
+ax.yaxis.set_major_formatter(mticker.FuncFormatter(dollars))
+ax.set_ylim(0, monthly.max() * 1.2)
+ax.legend(loc="upper center")
+plt.title("Spending Spikes in January and December")
+plt.xlabel("Invoice month (2025)")
+plt.ylabel("Net spend (USD)")
+plt.tight_layout()
+plt.savefig("charts/q3_monthly_spend.png", dpi=150, bbox_inches="tight")
+plt.show()
+# Finding: January spend ($2.8M) was 71% above the monthly average and
+# December ($2.4M) 46% above; Software alone jumped to $1.35M in January,
+# more than 3x its typical month, pointing to annual renewals.
