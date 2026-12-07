@@ -8,7 +8,7 @@
 #   3. Does spending jump at the start or end of the year?
 #   4. How much money was put at risk by invoices entered twice, and with which vendors?
 
-# AI Disclosure:I was assisted by Claude code to help get me start writing and debugging the cleaning and chart code, finishing the majority on my own, and help to draft the report on the code
+# AI Disclosure:I used Claude (AI assistant) for Python to generate starter code for loading, cleaning, and charts, which I reviewed and modified to fit my analysis. I chose the business questions, made every cleaning decision, chose the chart types, and wrote all interpretations, the report, and the video myself.
 
 import os
 
