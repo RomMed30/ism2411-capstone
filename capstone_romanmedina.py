@@ -252,3 +252,31 @@ plt.show()
 # Finding: January spend ($2.8M) was 71% above the monthly average and
 # December ($2.4M) 46% above; Software alone jumped to $1.35M in January,
 # more than 3x its typical month, pointing to annual renewals.
+
+# ── 8. BUSINESS QUESTION 4 ────────────────────────────────────
+# How much money was put at risk by invoices entered twice, and with which vendors?
+dup_by_vendor = (
+    duplicate_rows.groupby("vendor")["amount"]
+    .agg(duplicates="size", amount="sum")
+    .sort_values("amount")
+)
+print("\nDuplicate invoices by vendor:")
+print(dup_by_vendor)
+dup_total = duplicate_rows["amount"].sum()
+
+fig, ax = plt.subplots(figsize=(10, 6))
+ax.barh(dup_by_vendor.index, dup_by_vendor["amount"], color=BLUE, height=0.7)
+for y, (count, amount) in enumerate(zip(dup_by_vendor["duplicates"], dup_by_vendor["amount"])):
+    ax.text(amount + 400, y, f"{dollars(amount)} ({count} invoice{'s' if count > 1 else ''})",
+            va="center", fontsize=9)
+ax.xaxis.set_major_formatter(mticker.FuncFormatter(dollars))
+ax.set_xlim(0, dup_by_vendor["amount"].max() * 1.35)
+plt.title(f"{len(duplicate_rows)} Invoices Entered Twice: {dollars(dup_total)} at Risk")
+plt.xlabel("Value of duplicate invoices (USD)")
+plt.ylabel("Vendor")
+plt.tight_layout()
+plt.savefig("charts/q4_duplicate_invoices.png", dpi=150, bbox_inches="tight")
+plt.show()
+# Finding: 40 invoices ($135,057) were entered twice; Redfern Equipment
+# alone accounts for $36,604 (27%), and five vendors account for 77% of it.
+
