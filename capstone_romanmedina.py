@@ -126,3 +126,50 @@ print(f"\nTotal net spend: ${total_spend:,.2f}")
 print("\nSpend by department:")
 print(df.groupby("department")["amount"].sum().sort_values(ascending=False))
 
+
+# ── 5. BUSINESS QUESTION 1 ────────────────────────────────────
+# Which vendors and payment terms get paid late most often?
+# Late = days_to_pay is more than the terms allow. Only real invoices
+# (amount > 0) with a known days_to_pay are included.
+payments = df[(df["amount"] > 0) & df["days_to_pay"].notna()]
+
+overall_late_rate = payments["is_late"].mean()
+late_by_terms = payments.groupby("payment_terms").agg(
+    invoices=("is_late", "size"),
+    late_rate=("is_late", "mean"),
+    avg_days_to_pay=("days_to_pay", "mean"),
+)
+print(f"\nOverall late rate: {overall_late_rate:.1%}")
+print(late_by_terms)
+
+late_by_vendor = (
+    payments.groupby(["vendor", "payment_terms"])
+    .agg(late_rate=("is_late", "mean"),
+         avg_days_late=("days_late", lambda s: s[s > 0].mean()))
+    .reset_index()
+    .sort_values("late_rate")
+)
+print(late_by_vendor)
+
+terms_colors = {"Net 15": ORANGE, "Net 30": BLUE, "Net 60": AQUA}
+fig, ax = plt.subplots(figsize=(10, 7))
+ax.barh(late_by_vendor["vendor"], late_by_vendor["late_rate"] * 100,
+        color=late_by_vendor["payment_terms"].map(terms_colors), height=0.7)
+ax.axvline(overall_late_rate * 100, color=GRAY, linestyle="--", linewidth=1.5)
+ax.text(overall_late_rate * 100 + 0.8, -0.9,
+        f"All vendors: {overall_late_rate:.0%}", color="#666666", fontsize=10)
+for y, rate in enumerate(late_by_vendor["late_rate"]):
+    ax.text(rate * 100 + 0.8, y, f"{rate:.0%}", va="center", fontsize=9)
+handles = [plt.Rectangle((0, 0), 1, 1, color=c) for c in terms_colors.values()]
+ax.legend(handles, terms_colors.keys(), title="Payment terms", loc="lower right")
+plt.title("Net 15 Vendors Are Paid Late Far More Often")
+plt.xlabel("Invoices paid late (%)")
+plt.ylabel("Vendor")
+ax.set_xlim(0, 80)
+plt.tight_layout()
+plt.savefig("charts/q1_late_payments_by_vendor.png", dpi=150, bbox_inches="tight")
+plt.show()
+# Finding: Net 15 invoices are paid late 51% of the time vs. 28% for Net 30
+# and 26% for Net 60; Suncoast Travel Group is worst at 67% late, about
+# 20 days late on average.
+
